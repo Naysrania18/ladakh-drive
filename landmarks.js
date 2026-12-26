@@ -973,6 +973,33 @@ export function createLandmarks(scene) {
   merged(faceGeoms, new THREE.MeshStandardMaterial({ map: makeManiTexture(), roughness: 0.9 }), 'mani-inscriptions');
   merged(postGeoms, new THREE.MeshStandardMaterial({ map: makePostTexture(), roughness: 0.9 }), 'road-posts');
 
+  // Pass sign on the right shoulder, just before the flag gate. Uses no rnd(), so the rest of the scenery is unchanged.
+  {
+    const s = LENGTH - 24, lateral = 6.7, width = 2.8, height = 1.4;
+    const { x, z } = roadPoint(s, lateral);
+    const yaw = -Math.atan(roadX(s + 0.5) - roadX(s - 0.5)) - 0.16; // face the oncoming driver
+    const ground = heightAt(x, z), top = Math.max(ground, roadY(s)) + 2.6, midY = top - height / 2;
+    const face = canvasTexture(1024, 512, (g, w, h) => {
+      g.fillStyle = '#f2bb1d'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#16130c'; g.lineWidth = 16; g.strokeRect(26, 26, w - 52, h - 52);
+      g.fillStyle = '#16130c'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = 'bold 136px Arial, sans-serif'; g.fillText('KHARZONG LA', w / 2, 180, w - 110);
+      g.font = 'bold 82px Arial, sans-serif'; g.fillText('ALTITUDE 4743 m', w / 2, 326, w - 110);
+      g.font = 'bold 46px Arial, sans-serif'; g.fillText('LADAKH', w / 2, 428);
+    });
+    const at = (geometry, dx, y, dz) => geometry.translate(dx, y, dz).rotateY(yaw).translate(x, 0, z);
+    const steel = new THREE.MeshStandardMaterial({ color: '#77736b', roughness: 0.8 });
+    add(new THREE.Mesh(at(new THREE.BoxGeometry(width, height, 0.08), 0, midY, 0), steel), 'pass-sign-board');
+    add(new THREE.Mesh(at(new THREE.PlaneGeometry(width - 0.04, height - 0.04), 0, midY, 0.045),
+      new THREE.MeshStandardMaterial({ map: face, roughness: 0.7 })), 'pass-sign-face', false, true);
+    for (const dx of [-1.05, 1.05]) {
+      const px = x + Math.cos(yaw) * dx, pz = z - Math.sin(yaw) * dx;
+      const foot = heightAt(px, pz) - 0.3, length = top - 0.1 - foot;
+      add(new THREE.Mesh(at(new THREE.BoxGeometry(0.11, length, 0.11), dx, foot + length / 2, -0.1), steel), 'pass-sign-post');
+      solid(px, pz, 0.12);
+    }
+  }
+
   // dry grass
   const grassGeom = makeGrassTuft(mulberry32(77));
   const grassMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide });
