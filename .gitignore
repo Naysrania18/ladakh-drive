@@ -1,0 +1,14 @@
+node_modules/
+.tools/
+/deploy/
+/dist/
+/ladakh-drive.html
+.env
+.env.*
+.DS_Store
+*.tmp
+/cockpit.jpg
+/lakeside.jpg
+/midway.jpg
+/finish.jpg
+/debug.jpg
